@@ -75,3 +75,15 @@ export function play(name: SoundName) {
       break;
   }
 }
+
+/**
+ * Tydlig klocksignal när tavlans timer är slut. Spelas även om ljudeffekterna
+ * är avstängda, eftersom timern har ett eget ljudval.
+ */
+export function alarm() {
+  [0, 1.1, 2.2].forEach((t) => {
+    tone(1047, t, 0.9, 'sine', 0.22);
+    tone(1568, t + 0.01, 0.6, 'sine', 0.08);
+    tone(784, t + 0.4, 0.9, 'sine', 0.2);
+  });
+}

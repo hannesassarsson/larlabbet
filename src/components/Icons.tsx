@@ -139,3 +139,29 @@ export const IconWifiOff = (p: P) => (
     <path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 4.5-2.5M19 13a10 10 0 0 0-2-1.6M2 9.5a15 15 0 0 1 4-2.6M22 9.5A15 15 0 0 0 11 5.8M12 20h.01" />
   </svg>
 );
+export const IconPlus = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M12 5v14M5 12h14" strokeWidth="3" />
+  </svg>
+);
+export const IconPencil = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M4 20l4-1 11-11-3-3L5 16z" />
+    <path d="M14 7l3 3" />
+  </svg>
+);
+export const IconExpand = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+  </svg>
+);
+export const IconShrink = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+  </svg>
+);
+export const IconFolder = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+  </svg>
+);
