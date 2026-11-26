@@ -83,6 +83,35 @@ export interface QuizResult {
   players: { name: string; studentId?: string; score: number; right: number; rank: number }[];
 }
 
+/* ---------- Tavelläge ---------- */
+export type WidgetType = 'timer' | 'slump' | 'grupper' | 'arbetslage' | 'ljud' | 'text' | 'schema' | 'quiz' | 'bild';
+
+/** En widget på tavlan. Läge och storlek i procent av tavlan, så att samma layout passar iPad och projektor. */
+export interface BoardWidget {
+  id: string;
+  type: WidgetType;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Widgetens egna inställningar. Aldrig elevnamn. */
+  settings: Record<string, unknown>;
+}
+
+export interface BoardLayout {
+  name: string;
+  /** Klassen som namnslumparen och gruppskaparen använder. */
+  classId?: string;
+  widgets: BoardWidget[];
+}
+
+/** En sparad tavla under "Mina tavlor". Bara läraren själv kan läsa och skriva den. */
+export interface Board extends BoardLayout {
+  id: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface ChildLink {
   classId: string;
   studentId: string;
@@ -135,6 +164,11 @@ export interface Backend {
   listWordLists(classId: string): Promise<WordListDoc[]>;
   saveWordList(classId: string, w: Omit<WordListDoc, 'id' | 'classId' | 'createdAt'> & { id?: string }): Promise<WordListDoc>;
   deleteWordList(classId: string, id: string): Promise<void>;
+
+  // Tavelläge: lärarens sparade tavlor
+  listBoards(): Promise<Board[]>;
+  saveBoard(b: BoardLayout & { id?: string }): Promise<Board>;
+  deleteBoard(id: string): Promise<void>;
 
   // Elev
   getStudent(classId: string, studentId: string): Promise<Student | null>;

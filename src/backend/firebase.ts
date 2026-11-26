@@ -45,6 +45,8 @@ import {
   type Student,
   type StudentCodes,
   type QuizResult,
+  type Board,
+  type BoardLayout,
   type WordListDoc,
 } from './types';
 
@@ -346,6 +348,34 @@ export class FirebaseBackend implements Backend {
       const snap = await getDocs(this.sub(classId, 'quizResults'));
       return snap.docs.map((d) => ({ id: d.id, classId, ...d.data() }) as QuizResult).sort((a, b) => b.at - a.at);
     });
+  }
+
+  /* ---------- Tavelläge: users/{uid}/boards ---------- */
+  private boards = () => collection(this.db, 'users', this.uid(), 'boards');
+  async listBoards() {
+    return wrap(async () => {
+      const snap = await getDocs(this.boards());
+      return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Board).sort((a, b) => b.updatedAt - a.updatedAt);
+    });
+  }
+  async saveBoard(b: BoardLayout & { id?: string }) {
+    return wrap(async () => {
+      const ref = b.id ? doc(this.boards(), b.id) : doc(this.boards());
+      const now = Date.now();
+      const old = b.id ? (await getDoc(ref)).data() : undefined;
+      const data: Omit<Board, 'id'> = {
+        name: b.name.trim().slice(0, 40),
+        widgets: JSON.parse(JSON.stringify(b.widgets)),
+        createdAt: (old?.createdAt as number) ?? now,
+        updatedAt: now,
+      };
+      if (b.classId) data.classId = b.classId;
+      await setDoc(ref, data);
+      return { id: ref.id, ...data };
+    });
+  }
+  async deleteBoard(id: string) {
+    await wrap(() => deleteDoc(doc(this.boards(), id)));
   }
 
   async listWordLists(classId: string) {

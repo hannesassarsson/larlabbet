@@ -64,6 +64,18 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---------- Tavelläge: lärarens sparade tavlor ----------
+    // Bara läraren själv kan läsa och skriva sina tavlor. Inga elevnamn sparas här.
+    match /users/{u}/boards/{bid} {
+      allow read, delete: if signedIn() && uid() == u && isTeacherUser();
+      allow create, update: if signedIn() && uid() == u && isTeacherUser()
+        && request.resource.data.keys().hasOnly(['name', 'classId', 'widgets', 'createdAt', 'updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.widgets is list && request.resource.data.widgets.size() <= 20
+        && (!('classId' in request.resource.data) || isTeacherOf(request.resource.data.classId));
+    }
+
     // ---------- Klasser ----------
     match /classes/{cid} {
       allow create: if isTeacherUser()

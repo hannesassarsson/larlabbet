@@ -6,6 +6,8 @@ import {
   normalizeCode,
   type Assignment,
   type Backend,
+  type Board,
+  type BoardLayout,
   type ChildLink,
   type ClassRoom,
   type Session,
@@ -36,11 +38,12 @@ interface DB {
   wordlists: WordListDoc[];
   quizResults: QuizResult[];
   parentLinks: { uid: string; classId: string; studentId: string }[];
+  boards: (Board & { teacherId: string })[];
 }
 
 const KEY = 'demo-db';
 const SESSION_KEY = 'demo-session';
-const empty = (): DB => ({ users: [], classes: [], students: [], codes: {}, assignments: [], wordlists: [], quizResults: [], parentLinks: [] });
+const empty = (): DB => ({ users: [], classes: [], students: [], codes: {}, assignments: [], wordlists: [], quizResults: [], parentLinks: [], boards: [] });
 const id = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
 async function hash(pw: string) {
@@ -254,6 +257,32 @@ export class LocalBackend implements Backend {
     const db = this.db();
     this.teacherClass(db, classId);
     return db.quizResults.filter((q) => q.classId === classId).sort((a, b) => b.at - a.at);
+  }
+
+  /* ---------- Tavelläge ---------- */
+  async listBoards() {
+    const t = this.need('teacher');
+    return this.db()
+      .boards.filter((b) => b.teacherId === t.uid)
+      .map(({ teacherId: _t, ...b }) => b)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+  async saveBoard(b: BoardLayout & { id?: string }) {
+    const t = this.need('teacher');
+    const db = this.db();
+    const now = Date.now();
+    const old = b.id ? db.boards.find((x) => x.id === b.id && x.teacherId === t.uid) : undefined;
+    const board: Board = { id: old?.id ?? id(), name: b.name.trim().slice(0, 40), widgets: b.widgets, createdAt: old?.createdAt ?? now, updatedAt: now };
+    if (b.classId) board.classId = b.classId;
+    db.boards = [...db.boards.filter((x) => x.id !== board.id), { ...board, teacherId: t.uid }];
+    this.save(db);
+    return board;
+  }
+  async deleteBoard(boardId: string) {
+    const t = this.need('teacher');
+    const db = this.db();
+    db.boards = db.boards.filter((x) => !(x.id === boardId && x.teacherId === t.uid));
+    this.save(db);
   }
 
   async listWordLists(classId: string) {

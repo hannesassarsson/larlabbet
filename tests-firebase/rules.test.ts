@@ -148,3 +148,29 @@ describe('klassquiz', () => {
     await assertFails(setDoc(doc(anon('e1'), 'quizzes/123456/players/e1'), { name: 'Ett alldeles för långt namn', at: 1 }));
   });
 });
+
+describe('tavelläge: sparade tavlor', () => {
+  const board = { name: 'Mattelektion', widgets: [{ id: 'w1', type: 'timer', x: 0, y: 0, w: 30, h: 30, settings: {} }], createdAt: 1, updatedAt: 1 };
+  it('läraren läser och skriver sina egna tavlor', async () => {
+    await assertSucceeds(setDoc(doc(teacher('t1'), 'users/t1/boards/b1'), board));
+    await assertSucceeds(getDoc(doc(teacher('t1'), 'users/t1/boards/b1')));
+    await assertSucceeds(getDocs(collection(teacher('t1'), 'users/t1/boards')));
+    await assertSucceeds(setDoc(doc(teacher('t1'), 'users/t1/boards/b2'), { ...board, classId: 'cA' }));
+    await assertSucceeds(deleteDoc(doc(teacher('t1'), 'users/t1/boards/b1')));
+  });
+  it('ingen annan kommer åt dem', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'users/t1/boards/b1'), board));
+    await assertFails(getDoc(doc(teacher('t2'), 'users/t1/boards/b1')));
+    await assertFails(getDocs(collection(teacher('t2'), 'users/t1/boards')));
+    await assertFails(setDoc(doc(teacher('t2'), 'users/t1/boards/b9'), board));
+    await assertFails(deleteDoc(doc(teacher('t2'), 'users/t1/boards/b1')));
+    await assertFails(getDoc(doc(anon('u1'), 'users/t1/boards/b1')));
+    await assertFails(getDoc(doc(teacher('p1'), 'users/t1/boards/b1')));
+    await assertFails(setDoc(doc(teacher('p1'), 'users/p1/boards/b1'), board)); // förälder har inga tavlor
+  });
+  it('bara tillåtna fält, och bara egna klasser', async () => {
+    await assertFails(setDoc(doc(teacher('t1'), 'users/t1/boards/b3'), { ...board, elever: ['Alva'] }));
+    await assertFails(setDoc(doc(teacher('t1'), 'users/t1/boards/b3'), { ...board, name: '' }));
+    await assertFails(setDoc(doc(teacher('t1'), 'users/t1/boards/b3'), { ...board, classId: 'cB' }));
+  });
+});
