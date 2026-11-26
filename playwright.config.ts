@@ -42,8 +42,14 @@ export default defineConfig({
     {
       // Stående läge: layout och de flöden där placeringen skiljer sig mest.
       name: 'ipad-staende',
-      testMatch: /(layout|lar|arbetsblad)\.spec\.ts/,
+      testMatch: /(layout|lar|arbetsblad|tavla)\.spec\.ts/,
       use: { browserName: 'chromium', viewport: { width: 820, height: 1180 }, ...ipadTouch },
+    },
+    {
+      // Projektor/smartboard: tavelläget i full HD.
+      name: 'projektor-1920',
+      testMatch: /tavla\.spec\.ts/,
+      use: { browserName: 'chromium', viewport: { width: 1920, height: 1080 }, ...ipadTouch },
     },
     ...(process.env.PW_WEBKIT
       ? [

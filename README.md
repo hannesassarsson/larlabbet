@@ -62,6 +62,35 @@ Hela klassen svarar samtidigt, som i ett tävlingsquiz. Läraren visar tavlan, e
 - **Utan Firebase (demoläget)** fungerar quizet bara mellan flikar i samma webbläsare på samma enhet. Det räcker för att prova och för testerna, inte för en klass.
 - **Med Firebase** går det via Firestore (`quizzes/{kod}`, se `firestore.rules`). Den delen är skriven men **inte provad mot ett riktigt Firebase-projekt**.
 
+## Tavelläge (`/tavla`)
+
+En lektionsskärm för projektor och smartboard, för lärare F–6. Startar med en tom tavla. Läraren trycker **Lägg till**
+och väljer något i menyn, så det är högst två tryck till varje funktion. Allt kan flyttas (dra i rubriken) och ändras
+i storlek (dra i hörnet), med både touch och mus. Det finns också en knapp för helskärm.
+
+| Widget | Vad den gör |
+|---|---|
+| Timer | Snabbval 1/3/5/10/15 min eller egen tid. Stora siffror och en stapel som krymper. Blinkar och ger en klocksignal när tiden är slut. Håller skärmen vaken medan den går |
+| Namnslumpare | Slumpar bland eleverna i lärarens klass, med alias och bild. Kan ta bort de som redan valts |
+| Gruppskapare | X grupper eller grupper om X. De elever som blir över fördelas, så ingen hamnar ensam |
+| Arbetsläge | Tyst arbete, viska, samarbeta och fråga läraren som ett trafikljus |
+| Ljudmätare | Visar ljudnivån med en gräns som läraren ställer in. Ljudet analyseras bara i webbläsaren |
+| Text | Stor text som anpassar storleken efter rutan, t.ex. "Gör sid 12–13" |
+| Dagens schema | Tider och lektioner med bilder. Lektionen som pågår markeras |
+| Klassquiz | Startar ett klassquiz och visar koden och QR-koden stort. Quizet körs på sin egen sida, med en knapp tillbaka till tavlan |
+| Bild | 51 egna SVG-symboler: arbetsro och regler, skolsaker, ämnen, dagen, känslor och beröm |
+
+- Tavlan sparas hela tiden på enheten, så den finns kvar efter en omladdning, även om läraren aldrig sparar.
+- Inloggade lärare kan spara tavlor under **Mina tavlor** (t.ex. "Morgonsamling", "Mattelektion") i Firestore,
+  `users/{uid}/boards/{id}`. Bara läraren själv kan läsa och skriva dem (se `firestore.rules`).
+- Läge och storlek sparas i procent av tavlan, så samma tavla passar en iPad och en projektor.
+- **Integritet:** elevnamn hämtas bara från lärarens egen klass och sparas aldrig i tavlan. Vilka som valts,
+  grupperna och frånvaron finns bara i minnet. Ljudmätaren spelar inte in, sparar inte och skickar inget.
+  Ingen tredjepartsspårning.
+- Öppnas från **Mina klasser** eller en klass (knappen **Tavelläge**). Från en klass är klassen redan vald.
+- Utan inloggning fungerar allt utom namnslumpare, gruppskapare och Mina tavlor.
+- Kod: `src/pages/tavla/` (tavlan och widgetarna), `src/tavla/` (logik med tester och symbolerna), `src/styles/tavla.css`.
+
 ## Skolan: roller och behörigheter
 
 | Roll | Inloggning | Ser |
