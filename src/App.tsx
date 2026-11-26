@@ -32,6 +32,7 @@ const Arbetsblad = page(() => import('./pages/Arbetsblad'), (m) => m.default);
 const Hjalp = page(() => import('./pages/Hjalp'), (m) => m.default);
 const Installera = page(() => import('./pages/Installera'), (m) => m.default);
 const quizPlay = () => import('./pages/quiz/QuizPlay');
+const Tavla = page(() => import('./pages/tavla/Tavla'), (m) => m.default);
 const QuizSetup = page(() => import('./pages/quiz/QuizSetup'), (m) => m.default);
 const QuizHost = page(() => import('./pages/quiz/QuizHost'), (m) => m.default);
 const QuizJoin = page(quizPlay, (m) => m.QuizJoin);
@@ -86,6 +87,7 @@ const TITLES: [string, string][] = [
   ['/ova', 'Öva ämnen'],
   ['/arbetsblad', 'Arbetsblad'],
   ['/quiz', 'Klassquiz'],
+  ['/tavla', 'Tavelläge'],
   ['/in', 'Elev'],
 ];
 
@@ -138,6 +140,10 @@ function Routes() {
   if (path === '/foralder') return <ForalderHome />;
 
   if (path === '/arbetsblad') return <Arbetsblad />;
+
+  // Tavelläge
+  if (path === '/tavla') return <Tavla />;
+  if ((m = match(path, '/tavla/klass/:cid'))) return <Tavla key={m.cid} classId={m.cid} />;
 
   // Klassquiz
   if (path === '/quiz') return <QuizSetup />;

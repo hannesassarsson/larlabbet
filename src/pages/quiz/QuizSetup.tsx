@@ -10,6 +10,7 @@ import { hostQuiz, linkKind } from '../../quiz/link';
 import { useAsync, useBackend } from '../../backend';
 import { PortalShell } from '../skola/ui';
 import { HOST_KEY } from './QuizHost';
+import { cameFromBoard } from '../../quiz/board';
 
 const CONFIG_KEY = 'quiz-installning';
 
@@ -88,7 +89,7 @@ export default function QuizSetup() {
     <PortalShell
       title="Klassquiz"
       kicker="Alla svarar samtidigt"
-      back="/lar"
+      back={cameFromBoard() ? '/tavla' : '/lar'}
       actions={
         <Link to="/quiz/spela" className="btn btn-soft">
           Elev? Gå med här

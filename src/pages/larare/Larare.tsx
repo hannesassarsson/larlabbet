@@ -75,7 +75,18 @@ function ClassList({ backend }: { backend: Backend }) {
   };
 
   return (
-    <PortalShell title="Mina klasser" kicker={session && session.role === 'teacher' ? `Hej ${session.name}` : undefined} back="/skola" backend={backend} session={session}>
+    <PortalShell
+      title="Mina klasser"
+      kicker={session && session.role === 'teacher' ? `Hej ${session.name}` : undefined}
+      back="/skola"
+      backend={backend}
+      session={session}
+      actions={
+        <Link to="/tavla" className="btn">
+          Tavelläge
+        </Link>
+      }
+    >
       {classes.error && <ErrorBox message={classes.error} onRetry={classes.reload} />}
       {classes.loading ? (
         <Loading />
@@ -163,9 +174,14 @@ function Klass({ backend, classId, tab }: { backend: Backend; classId: string; t
       backend={backend}
       session={session}
       actions={
-        <button className="btn btn-soft" onClick={() => setSettings(true)}>
-          Inställningar
-        </button>
+        <>
+          <Link to={`/tavla/klass/${classId}`} className="btn">
+            Tavelläge
+          </Link>
+          <button className="btn btn-soft" onClick={() => setSettings(true)}>
+            Inställningar
+          </button>
+        </>
       }
     >
       <nav className="tabs" aria-label="Klassens delar">

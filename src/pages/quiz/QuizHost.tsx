@@ -29,6 +29,7 @@ import { rehostQuiz, type HostLink } from '../../quiz/link';
 import { ANSWER_NAMES, OptionContent, Shape, TimeBar } from './parts';
 
 export const HOST_KEY = 'quiz-vard';
+import { cameFromBoard, clearFromBoard } from '../../quiz/board';
 const READY_MS = 3000;
 
 /** Lärarens skärm (tavlan): kod, frågor, svar och ställning. */
@@ -156,8 +157,12 @@ export default function QuizHost() {
       /* inget att göra */
     }
     setGame(null);
-    navigate('/quiz');
+    if (cameFromBoard()) {
+      clearFromBoard();
+      navigate('/tavla');
+    } else navigate('/quiz');
   };
+  const fromBoard = cameFromBoard();
 
   if (!game) {
     return (
@@ -186,6 +191,11 @@ export default function QuizHost() {
         <span className="qz-code-small">
           Kod <b>{formatQuizCode(game.code)}</b>
         </span>
+        {fromBoard && (game.phase === 'lobby' || game.phase === 'end') && (
+          <button className="qz-quit" onClick={() => navigate('/tavla')}>
+            Till tavlan
+          </button>
+        )}
         <button className="qz-quit" onClick={() => (game.phase === 'end' || confirmQuit() ? quit() : undefined)}>
           Avsluta
         </button>
